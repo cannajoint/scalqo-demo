@@ -221,6 +221,11 @@
     "arabic": "سامحني، ما نجمش نسمع الفوكال هوني. تنجم تكتب الميساج بربي؟ 🙏",
     "french": "Désolé, je ne peux pas écouter les messages vocaux ici. Pouvez-vous écrire votre message s'il vous plaît ? 🙏"
   },
+  "confirm_voice_bill": {
+    "arabizi": "Bech net2aked: el facture STEG mte3ek {bill}, s7i7? 🙏",
+    "arabic": "باش نتأكد: الفاتورة متاع الستاغ متاعك {bill}، صحيح؟ 🙏",
+    "french": "Pour être sûr : votre facture STEG est de {bill}, c'est bien ça ? 🙏"
+  },
   "voice_unavailable": {
     "arabizi": "Sama7ni, ma najemtch nesma3 el vocal tawa. Tnajem tekteb el message brabi? 🙏",
     "arabic": "سامحني، ما نجمتش نسمع الفوكال توا. تنجم تكتب الميساج بربي؟ 🙏",

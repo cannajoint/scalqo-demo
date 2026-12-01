@@ -1269,6 +1269,7 @@ def handle_message(state, text, config, templates, now=None, kind="text", model=
     # "jeudi 10h" or "4" in an Arabizi conversation stays Arabizi
     signal = script_signal(text) if kind != "audio" else None
     first_message = not state["script"]
+    from_voice = False  # set once a voice note is transcribed
     if signal:
         state["script"] = signal
     script = state["script"] or "arabizi"
@@ -1349,6 +1350,8 @@ def handle_message(state, text, config, templates, now=None, kind="text", model=
         text = result["transcript"] = heard["text"]
         state["messages"][-1]["text"] = f"[Message vocal] {text}"
         kind = "text"  # from here on the transcript is handled like typed text
+        from_voice = True
+    prev_bill = state["fields"].get("steg_bill")
     photo_read = False
     if kind == "image" and image:
         try:
@@ -1499,6 +1502,17 @@ def handle_message(state, text, config, templates, now=None, kind="text", model=
         return hand_over(reason)
     if region_served(state, config) is False:
         return hand_over("region_not_served")
+
+    voice_bill = state["fields"].get("steg_bill")
+    if (from_voice and voice_bill and voice_bill != prev_bill
+            and state["status"] not in ("booked", "slot_requested")):
+        # Founder demo 2026-12-01: a voice note saying 300 DT was transcribed as 500 DT, and the
+        # size and price would rest on it. An amount heard in a voice note is read back first;
+        # the customer's answer (yes, or the right amount) goes to the model as usual.
+        line = template(templates, "confirm_voice_bill", script, bill=voice_bill)
+        if first_message:
+            line = template(templates, "greeting", script, installer_name=name) + "\n" + line
+        return finish(line)
 
     can_offer = can_offer_slots(state, config)
     # Any free team slot may be offered, from the first offer on (a "jeudi ma najemch"
