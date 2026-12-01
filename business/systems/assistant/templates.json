@@ -1,0 +1,236 @@
+{
+  "_note": "Fixed messages the engine sends without the LLM (handoff, robot question, failures) and reference phrasings the LLM imitates. Placeholders: {installer_name}, {slot_a}, {slot_b}, {slot}. Run tools/check_darija.py on this file after every edit; native-speaker review before use.",
+
+  "greeting": {
+    "arabizi": "Aslema 👋 Merci 3la message mte3ek l {installer_name}.",
+    "arabic": "عسلامة 👋 مرسي على الميساج متاعك لـ {installer_name}.",
+    "french": "Bonjour 👋 Merci pour votre message à {installer_name}."
+  },
+
+  "clarify": {
+    "arabizi": "Sama7ni, ma fhemtech mlih chnowa t7eb 🙏 Ekteb el nombre elli ynesbek:\n1. Nab3ath el facture STEG\n2. Na3tik win el dar\n3. N7eb visite technique\n4. Nkalem wa7ed men el équipe",
+    "arabic": "سامحني، ما فهمتش مليح شنوة تحب 🙏 اكتب النومرو اللي يناسبك:\n1. نبعث الفاتورة متاع الستاغ\n2. نعطيك وين الدار\n3. نحب زيارة تقنية\n4. نكلم واحد من الإيكيب",
+    "french": "Désolé, je n'ai pas bien compris votre demande 🙏 Répondez avec le numéro qui vous convient :\n1. Envoyer ma facture STEG\n2. Indiquer où se trouve le logement\n3. Demander une visite technique\n4. Parler à une personne de l'équipe"
+  },
+
+  "ask_steg_bill": {
+    "arabizi": "Bech nefhmou chnowa el installation elli tnesbek, 9adech tousel el facture mta3 STEG mte3ek? Tnajem zeda tab3athli taswira mta3ha wala el référence STEG.",
+    "arabic": "باش نفهمو شنوة الإنستالاسيون اللي تناسبك، قداش توصل الفاتورة متاع الستاغ متاعك؟ تنجم زادة تبعثلي تصويرة متاعها ولا الريفيرونس متاع الستاغ.",
+    "french": "Pour savoir quelle installation vous convient, quel est le montant de votre facture STEG ? Vous pouvez aussi m'envoyer une photo de la facture ou votre référence STEG."
+  },
+
+  "ask_region": {
+    "arabizi": "W el dar win, fi anehi mdina?",
+    "arabic": "والدار وين، في أناهي مدينة؟",
+    "french": "Dans quelle ville se trouve le logement ?"
+  },
+
+  "ask_owner": {
+    "arabizi": "El dar mte3ek wala keriha?",
+    "arabic": "الدار متاعك ولا كاريها؟",
+    "french": "Êtes-vous propriétaire du logement ou locataire ?"
+  },
+
+  "ask_owner_agreement": {
+    "arabizi": "W mola el dar mwafe9 3la el installation?",
+    "arabic": "ومول الدار موافق على الإنستالاسيون؟",
+    "french": "Le propriétaire est-il d'accord pour l'installation ?"
+  },
+
+  "ask_housing_roof": {
+    "arabizi": "El dar villa wala appartement? W el sta7 najmou ntal3oulou facilement?",
+    "arabic": "الدار فيلا ولا شقة؟ والسطح نجمو نطلعولو بلا مشكلة؟",
+    "french": "C'est une villa ou un appartement en étage ? Et le toit est-il facilement accessible ?"
+  },
+  "ask_roof_access": {
+    "_note": "Asked alone before the visit times when the housing is known but not the roof access (founder 2026-11-16).",
+    "arabizi": "W el sta7 najmou ntal3oulou facilement?",
+    "arabic": "والسطح نجمو نطلعولو بلا مشكلة؟",
+    "french": "Et le toit est-il facilement accessible ?"
+  },
+
+  "ask_timeline": {
+    "arabizi": "W wa9tech t7eb ta3mel el installation?",
+    "arabic": "ووقتاش تحب تعمل الإنستالاسيون؟",
+    "french": "Vous aimeriez faire l'installation dans quels délais ?"
+  },
+
+  "propose_slots": {
+    "arabizi": "Behi ya3tik essa7a 🙏\nEl 5atwa el jeya: technicien yji ychouf el sta7, w ba3dha ta5ou devis 3la 7sab darek.\n{slot_a} wala {slot_b}, chnowa ynesbek?",
+    "arabic": "باهي يعطيك الصحة 🙏\nالخطوة الجاية: تقني يجي يشوف السطح، ومن بعد تاخو ديفي على حساب دارك.\n{slot_a} ولا {slot_b}، شنوة يناسبك؟",
+    "french": "Merci 🙏\nProchaine étape : une visite technique, un technicien vient voir le toit, puis vous recevez un devis adapté à votre logement.\n{slot_a} ou {slot_b}, qu'est-ce qui vous arrange ?"
+  },
+
+  "slot_unavailable": {
+    "arabizi": "Sama7ni, el équipe mouch disponible fil wa9t hedha.",
+    "arabic": "سامحني، الإيكيب موش ديسبونيبل في الوقت هاذا.",
+    "french": "Désolé, l'équipe n'est pas disponible à ce moment-là."
+  },
+
+  "confirm_slot": {
+    "_note": "Booking message: asks the name and a phone number on every channel (founder 2026-11-11). Then confirm_slot_named.",
+    "arabizi": "Mrigel, el visite {slot} ✅\nChesmek w noumrou telifounek, bech nsajlouha b esmek?",
+    "arabic": "مريڨل، الزيارة {slot} ✅\nشسمك ونومرو تليفونك، باش نسجلوها باسمك؟",
+    "french": "C'est noté : visite {slot} ✅\nÀ quel nom et à quel numéro j'enregistre la visite ?"
+  },
+
+  "confirm_slot_named": {
+    "arabizi": "Ya3tik essa7a {name} 🙏\nWa7ed men el équipe mta3 {installer_name} bech ykalmek 9bal bech yconfirmi el adresse. Ken t7eb tbadel date el visite, ab3athli houni.",
+    "arabic": "يعطيك الصحة {name} 🙏\nواحد من الإيكيب متاع {installer_name} باش يكلمك قبل باش يكونفيرمي الأدريسة. كان تحب تبدل الموعد، ابعثلي هوني.",
+    "french": "Merci {name} 🙏\nUne personne de l'équipe {installer_name} vous appellera avant pour confirmer l'adresse. Pour changer le rendez-vous, écrivez-moi ici."
+  },
+
+  "request_slot": {
+    "_note": "Booking request: asks the name and a phone number on every channel (founder 2026-11-11). Then request_slot_named.",
+    "arabizi": "Behi, 3addit el demande mta3 el visite {slot} 🙏\nChesmek w noumrou telifounek, bech nsajlouha b esmek?",
+    "arabic": "باهي، عدّيت الديموند متاع الزيارة {slot} 🙏\nشسمك ونومرو تليفونك، باش نسجلوها باسمك؟",
+    "french": "Votre demande de visite pour {slot} est notée 🙏\nÀ quel nom et à quel numéro j'enregistre la visite ?"
+  },
+
+  "ask_phone_missing": {
+    "_note": "2nd and last ask when the booking answer had no phone number (founder 2026-11-11).",
+    "arabizi": "W noumrou telifounek, bech el équipe tkalmek?",
+    "arabic": "ونومرو تليفونك، باش الإيكيب تكلمك؟",
+    "french": "Et votre numéro de téléphone, pour que l'équipe vous appelle ?"
+  },
+
+  "ask_phone_invalid": {
+    "_note": "2nd and last ask when the number is not a Tunisian number (8 digits, starts 2/3/4/5/7/9).",
+    "arabizi": "Sama7ni, el noumrou hedha mouch s7i7. Ab3athli noumrou tounsi b 8 ar9am (kif 22 123 456).",
+    "arabic": "سامحني، النومرو هاذا موش صحيح. ابعثلي نومرو تونسي ب8 أرقام (كيف 22 123 456).",
+    "french": "Désolé, ce numéro ne semble pas valide. Envoyez-moi un numéro tunisien à 8 chiffres (ex. 22 123 456)."
+  },
+
+  "request_slot_named": {
+    "arabizi": "Ya3tik essa7a {name} 🙏\nWa7ed men el équipe mta3 {installer_name} bech ykalmek bech yconfirmi el visite w el adresse. Ken t7eb tbadel date el visite, ab3athli houni.",
+    "arabic": "يعطيك الصحة {name} 🙏\nواحد من الإيكيب متاع {installer_name} باش يكلمك باش يكونفيرمي الموعد والأدريسة. كان تحب تبدل الموعد، ابعثلي هوني.",
+    "french": "Merci {name} 🙏\nUne personne de l'équipe {installer_name} vous appellera pour confirmer le créneau et l'adresse. Pour changer, écrivez-moi ici."
+  },
+
+  "request_wished_slot": {
+    "_note": "2nd time the customer names a time the team doesn't have: stop proposing, pass their time on as a request (founder 2026-11-10/11).",
+    "arabizi": "Behi, 3addit el demande mte3ek ({slot}) l el équipe mta3 {installer_name} 🙏\nBech ykalmouk bech yconfirmiw el wa9t w el adresse.",
+    "arabic": "باهي، عدّيت الطلب متاعك ({slot}) للإيكيب متاع {installer_name} 🙏\nباش يكلموك باش يكونفيرميو الوقت والأدريسة.",
+    "french": "C'est transmis : je fais passer votre souhait ({slot}) à l'équipe {installer_name} 🙏\nElle vous appellera pour confirmer l'horaire et l'adresse."
+  },
+
+  "ask_roof_shared": {
+    "_note": "Apartments only (founder 2026-11-11).",
+    "arabizi": "El sta7 lik wa7dek wala commun m3a el jiran?",
+    "arabic": "والسطح ليك وحدك ولا مع الجيران؟",
+    "french": "Le toit est à vous seul ou commun avec l'immeuble ?"
+  },
+
+  "ask_roof_shared_floor": {
+    "_note": "Étage de villa (a floor of a house, not an apartment): the roof may be shared with whoever lives below (founder 2026-11-30, Arabizi wording; Arabic and French to review).",
+    "arabizi": "El sta7 lik wa7dek wala commun m3a eli te7tek?",
+    "arabic": "والسطح ليك وحدك ولا مع اللي تحتك؟",
+    "french": "Le toit est à vous seul ou partagé avec l'étage du dessous ?"
+  },
+
+  "ask_neighbours_agree_floor": {
+    "_note": "Étage de villa, roof shared (2026-11-30, to review by the founder).",
+    "arabizi": "W eli te7tek mwafe9 3la el installation?",
+    "arabic": "واللي تحتك موافق على الإنستالاسيون؟",
+    "french": "Et la personne de l'étage du dessous est-elle d'accord pour l'installation ?"
+  },
+
+  "ask_neighbours_agree": {
+    "arabizi": "W el jiran (wala el syndic) mwaf9in 3la el installation?",
+    "arabic": "والجيران (ولا السانديك) موافقين على الإنستالاسيون؟",
+    "french": "Les copropriétaires (ou le syndic) sont d'accord pour l'installation ?"
+  },
+
+  "closing": {
+    "_note": "Reference closing line (founder 2026-11-11): never \"a7na fel khedma\".",
+    "arabizi": "Ken te7taj 7aja o5ra, a7na houni 🙏",
+    "arabic": "كان تحتاج حاجة أخرى، احنا هوني 🙏",
+    "french": "Si vous avez besoin d'autre chose, nous sommes là 🙏"
+  },
+
+  "thanks_after_booking": {
+    "_note": "Fixed reply by code, no model call: a thank-you or goodbye only, once the visit is booked or requested (founder 2026-11-11 wording).",
+    "arabizi": "3aychek 🙏",
+    "arabic": "عيشك 🙏",
+    "french": "Merci à vous 🙏"
+  },
+
+  "price_general": {
+    "arabizi": "El prix yetbadel 3la 7sab el facture w el sta7.",
+    "arabic": "السوم يتبدل على حساب الفاتورة والسطح.",
+    "french": "Le prix dépend de votre facture et du toit."
+  },
+
+  "price_range_line": {
+    "arabizi": "Bech ta3ref, installation {kwc} kW tebda men presque {from_dt} DT (nzidou net2akdou menha fl visite).",
+    "arabic": "باش تعرف، إنستالاسيون {kwc} كيلوات تبدا من قريب {from_dt} دينار (à confirmer lors de la visite).",
+    "french": "À titre indicatif, une installation de {kwc} kW démarre autour de {from_dt} DT (à confirmer lors de la visite)."
+  },
+  "bill_size_line": {
+    "_note": "Added by code after a checked bill photo when the model left the size out (2026-11-11). Wording approved by founder 2026-11-11.",
+    "arabizi": "3la 7sab el facture, ynesbek ta9riban installation {kwc} kW. Wa7ed men el équipe bech yet2akked m3ak menha.",
+    "arabic": "على حساب الفاتورة، تناسبك تقريبا إنستالاسيون {kwc} كيلوات. واحد من الإيكيب باش يتأكد معاك منها.",
+    "french": "D'après votre facture, une installation d'environ {kwc} kW conviendrait. Un membre de l'équipe vous le confirmera."
+  },
+
+  "prosol_collect": {
+    "_note": "Installer setting prosol_collect (Volt & Solar 2026-11-30): sent once before the missing qualification question when the customer asks about PROSOL; the conversation is handed over when the file is complete. Arabizi from the founder's choice A; Arabic and French to review.",
+    "arabizi": "Behi, el équipe mta3 {installer_name} t3awnek fi dossier PROSOL 🙏 Bech n7adhrouh, 3andi chwaya as2la.",
+    "arabic": "باهي، الإيكيب متاع {installer_name} تعاونك في دوسي PROSOL 🙏 باش نحضروه، عندي شوية أسئلة.",
+    "french": "Très bien, l'équipe {installer_name} vous accompagne pour le dossier PROSOL 🙏 Pour le préparer, j'ai quelques questions."
+  },
+
+  "tenant": {
+    "arabizi": "Mfhoum 🙏 Bech ta3mel installation, lazem el dar tkoun mte3ek. Ken mola el dar mwafe9, ynajem yab3athelna houni direct.",
+    "arabic": "مفهوم 🙏 باش تعمل إنستالاسيون، لازم الدار تكون متاعك. كان مول الدار موافق، ينجم يبعثلنا هوني ديراكت.",
+    "french": "Compris 🙏 Pour une installation, le logement doit appartenir au demandeur : c'est le propriétaire qui doit faire la demande. S'il est d'accord, il peut nous écrire directement ici."
+  },
+
+  "handoff": {
+    "arabizi": "Behi, hani bech n3adi el demande mte3ek l wa7ed men el équipe mta3 {installer_name}, w bech yjewbek fi a9rab wa9t 🙏",
+    "arabic": "باهي، هاني باش نعدي الديموند متاعك لواحد من الإيكيب متاع {installer_name}، وباش يجاوبك في أقرب وقت 🙏",
+    "french": "Très bien, je transmets votre demande à une personne de l'équipe {installer_name}, qui vous répondra au plus vite 🙏"
+  },
+
+  "handoff_complaint": {
+    "arabizi": "Sama7na 3al 9la9, fhemtek. Hani 3adit el message mte3ek tawa l wa7ed men el équipe mta3 {installer_name}, w bech ykallmek fi a9rab wa9t 🙏",
+    "arabic": "سامحنا على القلق، فهمتك. هاني عديت الميساج متاعك توا لواحد من الإيكيب متاع {installer_name}، وباش يكلمك في أقرب وقت 🙏",
+    "french": "Désolé pour ce désagrément, je vous comprends. Je transmets votre message tout de suite à une personne de l'équipe {installer_name}, qui vous contactera directement au plus vite 🙏"
+  },
+
+  "handoff_safety": {
+    "arabizi": "Hani 3adit el message mte3ek tawa lel équipe mta3 {installer_name}, w bech ykallmek fi a9rab wa9t. Ken famma dokhan wala nar, ab3ed 3al installation w kallem 198 (Protection civile).",
+    "arabic": "هاني عديت الميساج متاعك توا للإيكيب متاع {installer_name}، وباش يكلمك في أقرب وقت. كان فما دخان ولا نار، ابعد على الأنستالاسيون وكلم 198 (الحماية المدنية).",
+    "french": "Je transmets votre message tout de suite à l'équipe {installer_name}, qui va vous contacter au plus vite. En cas de fumée ou de feu, éloignez-vous de l'installation et appelez le 198 (Protection civile)."
+  },
+
+  "handoff_greeting": {
+    "arabizi": "Aslema 👋 El demande mte3ek 3and el équipe mta3 {installer_name}, w bech yjewbek fi a9rab wa9t.",
+    "arabic": "عسلامة 👋 الديموند متاعك عند الإيكيب متاع {installer_name}، وباش يجاوبك في أقرب وقت.",
+    "french": "Bonjour 👋 Votre demande est entre les mains de l'équipe {installer_name}, qui vous répondra au plus vite."
+  },
+
+  "robot": {
+    "arabizi": "Ena assistant automatique mta3 {installer_name}: njaweb bel fisa3 w n7adher el rendez-vous. Ken t7eb tkalem wa7ed men el équipe, 9olli w n3adilek el demande.",
+    "arabic": "أنا مساعد أوتوماتيكي متاع {installer_name}: نجاوب بالفيسع ونحضر الموعد. كان تحب تكلم واحد من الإيكيب، قللي ونعديلك الديموند.",
+    "french": "Je suis l'assistant automatique de {installer_name} : je réponds rapidement et je prépare le rendez-vous. Si vous préférez parler à une personne de l'équipe, dites-le-moi et je transmets votre demande."
+  },
+
+  "voice_note": {
+    "arabizi": "Sama7ni, ma najemch nesma3 el vocal houni. Tnajem tekteb el message brabi? 🙏",
+    "arabic": "سامحني، ما نجمش نسمع الفوكال هوني. تنجم تكتب الميساج بربي؟ 🙏",
+    "french": "Désolé, je ne peux pas écouter les messages vocaux ici. Pouvez-vous écrire votre message s'il vous plaît ? 🙏"
+  },
+  "bill_photo_unclear": {
+    "_note": "Fixed text, sent once when a STEG bill photo can't be read (blurry, cropped, dark). A second unreadable photo is accepted as 'photo' and the conversation goes on.",
+    "arabizi": "Sama7ni, el taswira mouch wadh7a w ma najemtch na9ra el facture. Tnajem tab3athli taswira o5ra lel facture kemla, 7otha 3la tawla fi blasa fiha dhaw, wala ab3athli el référence STEG? 🙏",
+    "arabic": "سامحني، التصويرة موش واضحة وما نجمتش نقرا الفاتورة. تنجم تبعثلي تصويرة أخرى للفاتورة كاملة، حطها على طاولة في بلاصة فيها ضو، ولا ابعثلي الريفيرونس متاع الستاغ؟ 🙏",
+    "french": "Désolé, la photo n'est pas assez nette pour lire la facture. Pouvez-vous renvoyer une photo de la facture entière, posée à plat dans un endroit bien éclairé, ou m'envoyer votre référence STEG ? 🙏"
+  },
+
+  "fallback_error": {
+    "arabizi": "Merci 3la message mte3ek 🙏 Wa7ed men el équipe mta3 {installer_name} bech yjewbek fi a9rab wa9t.",
+    "arabic": "مرسي على الميساج متاعك 🙏 واحد من الإيكيب متاع {installer_name} باش يجاوبك في أقرب وقت.",
+    "french": "Merci pour votre message 🙏 Une personne de l'équipe {installer_name} vous répondra au plus vite."
+  }
+}

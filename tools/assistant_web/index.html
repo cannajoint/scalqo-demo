@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistant Demo</title>
+<style>
+:root {
+  --header: #008069; --header-text: #fff; --chat-bg: #efeae2; --dots: rgba(0,0,0,.035);
+  --in: #fff; --out: #d9fdd3; --text: #111b21; --meta: #667781; --tick-read: #53bdeb;
+  --bar: #f0f2f5; --field: #fff; --accent: #00a884; --chip: #fff; --notice: #ffeecd; --notice-text: #54656f;
+  --panel: #fff; --line: #e9edef; --shadow: 0 1px .5px rgba(11,20,26,.13); --page: #d1d7db;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --header: #202c33; --header-text: #e9edef; --chat-bg: #0b141a; --dots: rgba(255,255,255,.025);
+    --in: #202c33; --out: #005c4b; --text: #e9edef; --meta: #8696a0; --bar: #202c33; --field: #2a3942;
+    --chip: #182229; --notice: #182229; --notice-text: #ffd279; --panel: #111b21; --line: #222d34; --page: #0c1317;
+  }
+}
+:root[data-theme="dark"] {
+  --header: #202c33; --header-text: #e9edef; --chat-bg: #0b141a; --dots: rgba(255,255,255,.025);
+  --in: #202c33; --out: #005c4b; --text: #e9edef; --meta: #8696a0; --bar: #202c33; --field: #2a3942;
+  --chip: #182229; --notice: #182229; --notice-text: #ffd279; --panel: #111b21; --line: #222d34; --page: #0c1317;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--page); color: var(--text); font: 14.2px/1.4 "Segoe UI", Helvetica, Arial, sans-serif;
+  display: flex; justify-content: center; gap: 20px; padding: 20px; }
+button, select, textarea { font: inherit; color: inherit; }
+
+/* phone */
+.phone { width: 100%; max-width: 430px; height: calc(100vh - 40px); max-height: 900px; display: flex; flex-direction: column;
+  border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.25); background: var(--chat-bg); }
+header { background: var(--header); color: var(--header-text); display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: #f5b400; color: #fff; display: grid; place-items: center;
+  font-weight: 600; flex: none; }
+.who { flex: 1; min-width: 0; }
+.who b { display: block; font-weight: 500; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who small { opacity: .85; font-size: 13px; }
+.icon-btn { background: none; border: 0; color: inherit; padding: 8px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+.icon-btn:hover { background: rgba(255,255,255,.12); }
+.icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* chat */
+#chat { flex: 1; overflow-y: auto; padding: 12px 4% 8px;
+  background-color: var(--chat-bg);
+  background-image: radial-gradient(var(--dots) 1.5px, transparent 1.5px), radial-gradient(var(--dots) 1.5px, transparent 1.5px);
+  background-size: 28px 28px; background-position: 0 0, 14px 14px; }
+.chip { margin: 8px auto; width: fit-content; max-width: 90%; background: var(--chip); color: var(--meta); font-size: 12.5px;
+  padding: 5px 12px; border-radius: 8px; box-shadow: var(--shadow); text-align: center; }
+.chip.notice { background: var(--notice); color: var(--notice-text); }
+.row { display: flex; margin: 2px 0; }
+.row.out { justify-content: flex-end; }
+.row.first { margin-top: 10px; }
+.bubble { position: relative; max-width: 82%; padding: 6px 8px 8px 9px; border-radius: 8px; box-shadow: var(--shadow);
+  background: var(--in); white-space: pre-wrap; overflow-wrap: anywhere; }
+.out .bubble { background: var(--out); }
+.row.first.in .bubble { border-top-left-radius: 0; }
+.row.first.out .bubble { border-top-right-radius: 0; }
+.row.first.in .bubble::before, .row.first.out .bubble::before { content: ""; position: absolute; top: 0; width: 8px; height: 13px; }
+.row.first.in .bubble::before { left: -8px; background: var(--in); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.row.first.out .bubble::before { right: -8px; background: var(--out); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.meta { float: right; margin: 6px 0 -4px 10px; font-size: 11px; color: var(--meta); display: inline-flex; align-items: center; gap: 3px; }
+.tick { width: 16px; height: 11px; fill: var(--meta); }
+.tick.read { fill: var(--tick-read); }
+.bubble img { display: block; max-width: 240px; max-height: 260px; border-radius: 6px; margin-bottom: 4px; }
+.voice { display: flex; align-items: center; gap: 8px; min-width: 200px; }
+.voice .play { width: 0; height: 0; padding: 0; background: none; cursor: pointer; border: 0;
+  border-left: 12px solid var(--meta); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.voice.playing .play { width: 12px; height: 16px; border: 0; border-left: 4px solid var(--meta); border-right: 4px solid var(--meta); }
+.transcript { margin-top: 6px; font-size: 13px; font-style: italic; color: var(--meta); max-width: 240px; }
+.send.recording { background: #e53935; }
+.send { touch-action: none; user-select: none; -webkit-user-select: none; }
+.voice .wave { flex: 1; height: 4px; border-radius: 2px; background: var(--meta); opacity: .5; }
+.options { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 2px; max-width: 82%; }
+.options button { background: var(--in); color: var(--accent); border: 0; border-radius: 8px; padding: 8px 12px;
+  box-shadow: var(--shadow); cursor: pointer; text-align: center; font-weight: 500; }
+.options button:hover { filter: brightness(.97); }
+.options button:disabled { opacity: .5; cursor: default; }
+.typing .bubble { display: flex; gap: 4px; padding: 12px 14px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--meta); animation: blink 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+
+/* composer */
+.composer { display: flex; align-items: flex-end; gap: 6px; padding: 6px 8px 8px; background: var(--bar); }
+.field { flex: 1; display: flex; align-items: flex-end; background: var(--field); border-radius: 22px; padding: 4px 6px; min-height: 44px; }
+.field .icon-btn { color: var(--meta); }
+.field .icon-btn:hover { background: none; color: var(--text); }
+textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; padding: 9px 4px; max-height: 120px; line-height: 1.35; }
+.send { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.send svg { width: 22px; height: 22px; fill: currentColor; }
+.send:disabled { opacity: .6; cursor: default; }
+
+/* demo panel */
+.panel { width: 320px; flex: none; height: calc(100vh - 40px); max-height: 900px; overflow-y: auto; background: var(--panel);
+  border-radius: 14px; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.15); }
+.panel h2 { font-size: 15px; margin: 0 0 4px; }
+.panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--meta); margin: 18px 0 8px; }
+.panel p { color: var(--meta); font-size: 12.5px; margin: 0; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 12px; background: var(--bar); font-weight: 600; font-size: 13px; }
+.pill.handoff { background: #fde2e1; color: #a12622; } .pill.ok { background: #d9fdd3; color: #0a5c36; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--meta); width: 45%; }
+label { display: block; font-size: 13px; margin: 10px 0 4px; }
+select { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); }
+.btn { width: 100%; margin-top: 16px; padding: 9px; border-radius: 20px; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+.panel a { color: var(--accent); font-weight: 600; }
+.warn { color: #c0392b; font-size: 12.5px; margin-top: 6px; }
+.bill { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; font-family: inherit; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--bar); }
+.close-panel { display: none; }
+body[data-role=client] .admin-only { display: none !important; }
+
+@media (max-width: 820px) {
+  body { padding: 0; }
+  .phone { max-width: none; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+  .panel { position: fixed; inset: 0; width: auto; height: auto; max-height: none; border-radius: 0; z-index: 10; display: none; }
+  .panel.open { display: block; }
+  .close-panel { display: block; float: right; color: var(--text); }
+}
+@media (min-width: 821px) { #openPanel { display: none; } }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="avatar" id="avatar">SD</div>
+    <div class="who"><b id="name">…</b><small id="presence">en ligne</small></div>
+    <button class="icon-btn" id="openPanel" title="Panneau démo" aria-label="Panneau démo">
+      <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+    </button>
+  </header>
+  <div id="chat" aria-live="polite"></div>
+  <div class="composer">
+    <div class="field">
+      <button class="icon-btn" id="attach" title="Envoyer une photo" aria-label="Envoyer une photo">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Message"></textarea>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <button class="send" id="send" aria-label="Envoyer"></button>
+  </div>
+</div>
+
+<aside class="panel" id="panel">
+  <button class="icon-btn close-panel" id="closePanel" aria-label="Fermer">
+    <svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>
+  </button>
+  <h2>Panneau démo</h2>
+  <p class="admin-only">Visible seulement par la personne qui fait la démo.</p>
+
+  <h3>Lead</h3>
+  <p id="sheet" class="admin-only" hidden style="margin-bottom:8px"><a id="sheetLink" target="_blank" rel="noopener">Ouvrir la feuille des leads ↗</a> (vue de l'installateur)</p>
+  <div><span class="pill" id="status">qualifying</span> <span id="reason"></span></div>
+  <p id="timing" class="admin-only" style="margin-top:6px"></p>
+  <p id="cap" class="admin-only"></p>
+  <div class="warn admin-only" id="warn"></div>
+  <table id="fields"></table>
+
+  <h3>Facture STEG (pour l'installateur)</h3>
+  <pre class="bill" id="bill">Pas de photo de facture lue.</pre>
+
+  <div class="admin-only">
+  <h3>Réglages de l'installateur</h3>
+  <p>Réponses de l'onboarding. Changer un réglage recommence la conversation.</p>
+  <label for="s_tenant">Locataire avec accord du propriétaire</label>
+  <select id="s_tenant" data-key="tenant_with_owner_agreement">
+    <option value="false">Non : le propriétaire doit faire la demande</option>
+    <option value="true">Oui : il peut réserver une visite</option>
+  </select>
+  <label for="s_free">Visite technique gratuite</label>
+  <select id="s_free" data-key="visit_free">
+    <option value="null">Non précisé (jamais mentionné)</option>
+    <option value="true">Oui (peut le dire)</option>
+    <option value="false">Non (jamais mentionné)</option>
+  </select>
+  <label for="s_months">Période de la facture STEG</label>
+  <select id="s_months" data-key="steg_bill_months">
+    <option value="null">2 mois (défaut STEG)</option>
+    <option value="1">1 mois</option>
+    <option value="2">2 mois (réglé pour l'installateur)</option>
+  </select>
+  <label for="s_after">Après un transfert à l'équipe</label>
+  <select id="s_after" data-key="after_handoff">
+    <option value="silent">Silence complet</option>
+    <option value="robot_and_greetings">Répond au « robot ? » et aux salutations</option>
+  </select>
+  <label for="s_booking">Quand le client choisit un créneau</label>
+  <select id="s_booking" data-key="booking_status">
+    <option value="slot_requested">Créneau demandé (l'équipe confirme)</option>
+    <option value="booked">Visite réservée</option>
+  </select>
+  <button class="btn" id="reset">Nouvelle conversation</button>
+  </div>
+  <p class="admin-only" style="margin-top:14px">Astuce : le bouton micro (champ vide) simule un message vocal, le trombone envoie une photo, lue comme une facture STEG (jamais enregistrée).</p>
+</aside>
+
+<script src="/wav.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const chat = $("chat"), input = $("input"), sendBtn = $("send");
+const ICON_SEND = '<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>';
+const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9h-1.7z"/></svg>';
+const TICKS = '<svg class="tick" viewBox="0 0 16 11"><path d="M11.1.6 4.8 7.9 2 5.1.9 6.2l3.9 3.9L12.2 1.6zM14.9.6 8.6 7.9l-.9-.9-1.1 1.1 2 2L16 1.6z"/></svg>';
+const LABELS = { steg_bill: "Facture STEG", bill_months: "Période (mois)", city: "Ville", governorate: "Gouvernorat",
+  owner: "Propriétaire / locataire", owner_agrees: "Accord du propriétaire", housing: "Logement", roof_access: "Accès au toit",
+  timeline: "Délai", prosol_interest: "Intérêt PROSOL", chosen_slot: "Créneau choisi" };
+let session = null, busy = false, lastSide = null, pending = [], installer = "";
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const now = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+function chip(text, cls = "") {
+  const d = document.createElement("div"); d.className = "chip " + cls; d.textContent = text;
+  chat.appendChild(d); lastSide = null; scroll();
+}
+function bubble(side, html) {
+  const row = document.createElement("div");
+  row.className = `row ${side}` + (lastSide !== side ? " first" : "");
+  const meta = `<span class="meta">${now()}${side === "out" ? TICKS : ""}</span>`;
+  row.innerHTML = `<div class="bubble">${html}${meta}</div>`;
+  chat.appendChild(row); lastSide = side; scroll();
+  return row;
+}
+function scroll() { chat.scrollTop = chat.scrollHeight; }
+function typing(on) {
+  $("presence").textContent = on ? "écrit…" : "en ligne";
+  const t = $("typingRow");
+  if (on && !t) {
+    const row = document.createElement("div"); row.id = "typingRow"; row.className = "row in typing";
+    row.innerHTML = '<div class="bubble"><span></span><span></span><span></span></div>';
+    chat.appendChild(row); scroll();
+  } else if (!on && t) t.remove();
+}
+function quickReplies(options) {
+  // Tapping an option sends its number, like a customer typing "2" on WhatsApp
+  const box = document.createElement("div"); box.className = "options";
+  options.forEach(o => {
+    const b = document.createElement("button"); b.textContent = o.label;
+    b.onclick = () => { box.querySelectorAll("button").forEach(x => x.disabled = true); send("text", String(o.n), esc(String(o.n))); };
+    box.appendChild(b);
+  });
+  chat.appendChild(box); lastSide = null; scroll();
+}
+function markRead() { pending.forEach(r => r.querySelector(".tick").classList.add("read")); pending = []; }
+function updateButton() { sendBtn.innerHTML = input.value.trim() ? ICON_SEND : ICON_MIC; }
+
+function showLead(d) {
+  const st = $("status"); st.textContent = d.status;
+  st.className = "pill" + (d.handoff ? " handoff" : ["slot_requested", "booked"].includes(d.status) ? " ok" : "");
+  $("reason").textContent = d.handoff_reason ? "· " + d.handoff_reason + (d.handoff_priority ? " (" + d.handoff_priority + ")" : "") : "";
+  $("fields").innerHTML = Object.entries(LABELS).map(([k, label]) =>
+    `<tr><td>${label}</td><td>${d.fields[k] == null ? "—" : esc(String(d.fields[k]))}</td></tr>`).join("");
+  $("bill").textContent = d.bill_summary || "Pas de photo de facture lue.";
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+function settings() {
+  const out = {};
+  if (document.body.dataset.role === "client") return out;  // read-only lead card, no settings
+  document.querySelectorAll("select[data-key]").forEach(s => {
+    const v = s.value; out[s.dataset.key] = v === "null" ? null : v === "true" ? true : v === "false" ? false : /^\d$/.test(v) ? +v : v;
+  });
+  return out;
+}
+
+async function reset() {
+  const d = await api("/api/reset", { settings: settings() });
+  session = d.session; chat.innerHTML = ""; lastSide = null; pending = [];
+  chip("Aujourd'hui");
+  chip(`Démo : les réponses viennent de l'assistant automatique de ${installer}. Aucun message n'est envoyé à un vrai installateur.`, "notice");
+  $("timing").textContent = ""; $("warn").textContent = "";
+  showLead(d);
+}
+
+async function send(kind, text, html, extra = {}) {
+  if (busy) return;
+  busy = true; sendBtn.disabled = true;
+  const row = bubble("out", html);
+  pending.push(row);
+  // cancelled in finally, or a reply faster than 400 ms leaves the dots on for good
+  const typingTimer = setTimeout(() => typing(true), 400);
+  try {
+    const d = await api("/api/message", { session, kind, text, ...extra });
+    session = d.session;
+    // what the assistant understood from a voice note, under the bubble like WhatsApp
+    if (d.transcript) row.querySelector(".voice").insertAdjacentHTML("afterend", `<div class="transcript">${esc(d.transcript)}</div>`);
+    typing(false); markRead();
+    if (d.reply) bubble("in", esc(d.reply));
+    if (d.options && d.options.length) quickReplies(d.options);
+    showLead(d);
+    if (d.remaining != null) $("cap").textContent = `Messages restants aujourd'hui : ${d.remaining}`;
+    $("timing").textContent = `Dernière réponse en ${d.seconds} s` + (d.reply ? "" : " · pas de réponse (conversation transmise à l'équipe)");
+    $("warn").textContent = d.violations.length ? "Réponse de l'IA bloquée par le contrôle : " + d.violations.join(", ")
+      : d.error ? "Erreur technique côté IA : message de secours envoyé, équipe alertée." : "";
+  } catch (e) {
+    typing(false);
+    chip(kind === "audio" && e.message === "HTTP 400" ? "Vocal refusé par le serveur de démo."
+      : kind === "image" && e.message === "HTTP 400" ? "Photo refusée par le serveur de démo."
+      : "Erreur réseau : le serveur de démo ne répond pas.");
+  } finally {
+    clearTimeout(typingTimer); typing(false);
+    busy = false; sendBtn.disabled = false; input.focus();
+  }
+}
+
+sendBtn.onclick = () => {
+  const text = input.value.trim();
+  if (!text) return;  // empty input: the button is the mic (hold to record, below)
+  input.value = ""; input.style.height = ""; updateButton();
+  send("text", text, esc(text));
+};
+
+// ---------- voice notes: hold the mic button, release to send (max 60 s) ----------
+const MAX_REC = 60, MIN_REC = 1, RATE = 16000;
+let rec = null;
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const toBase64 = blob => new Promise((ok, ko) => {
+  const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = ko; r.readAsDataURL(blob);
+});
+
+function micUnavailable() {
+  chip("Micro indisponible : autorisez le micro, ou ouvrez la démo sur l'ordinateur (sur téléphone il faut une adresse https).");
+}
+
+async function startRec() {
+  if (rec || busy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.AudioContext) return micUnavailable();
+  const r = rec = { chunks: [], start: Date.now(), released: false };
+  sendBtn.classList.add("recording");
+  r.timer = setInterval(() => {
+    const t = (Date.now() - r.start) / 1000;
+    input.placeholder = `Enregistrement… ${mmss(t)} · relâchez pour envoyer`;
+    if (t >= MAX_REC) stopRec();
+  }, 250);
+  try {
+    r.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    endRec(r); return micUnavailable();
+  }
+  if (r.released) return stopRec(r);  // let go while the permission prompt was open
+  r.ctx = new AudioContext();
+  r.node = r.ctx.createScriptProcessor(4096, 1, 1);
+  r.node.onaudioprocess = e => r.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  r.ctx.createMediaStreamSource(r.stream).connect(r.node);
+  r.node.connect(r.ctx.destination);  // Chrome only runs the processor when it is connected
+}
+
+function endRec(r) {
+  clearInterval(r.timer);
+  if (r.node) r.node.disconnect();
+  if (r.stream) r.stream.getTracks().forEach(t => t.stop());
+  if (r.ctx) r.ctx.close();
+  if (rec === r) rec = null;
+  sendBtn.classList.remove("recording"); input.placeholder = "Message";
+}
+
+async function stopRec(r = rec) {
+  if (!r) return;
+  r.released = true;
+  if (!r.stream) return;  // still waiting for the permission: startRec finishes the job
+  const seconds = (Date.now() - r.start) / 1000, rate = r.ctx ? r.ctx.sampleRate : RATE;
+  endRec(r);
+  if (seconds < MIN_REC || !r.chunks.length) return chip("Maintenez le bouton pour enregistrer un vocal.");
+  const blob = new Blob([ScalqoWav.encodeWav([ScalqoWav.downsample(r.chunks, rate, RATE)], RATE)], { type: "audio/wav" });
+  const url = URL.createObjectURL(blob);
+  const html = `<div class="voice"><button class="play" aria-label="Écouter"></button><div class="wave"></div>`
+    + `<span style="font-size:12px;color:var(--meta)">${mmss(seconds)}</span><audio src="${url}" preload="auto"></audio></div>`;
+  send("audio", "", html, { audio: await toBase64(blob), mime: "audio/wav" });
+}
+
+sendBtn.addEventListener("pointerdown", e => {
+  if (input.value.trim()) return;
+  e.preventDefault(); startRec();
+});
+document.addEventListener("pointerup", () => { if (rec) stopRec(); });
+document.addEventListener("pointercancel", () => { if (rec) stopRec(); });
+sendBtn.addEventListener("contextmenu", e => e.preventDefault());  // long press on phones
+chat.addEventListener("click", e => {
+  const btn = e.target.closest(".voice .play"); if (!btn) return;
+  const v = btn.parentElement, audio = v.querySelector("audio");
+  if (audio.paused) {
+    audio.play(); v.classList.add("playing");
+    audio.onended = audio.onpause = () => v.classList.remove("playing");
+  } else audio.pause();
+});
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) sendBtn.click(); } });
+input.addEventListener("input", () => { input.style.height = ""; input.style.height = input.scrollHeight + "px"; updateButton(); });
+$("attach").onclick = () => $("file").click();
+// A phone photo is several MB: resize to 1600 px JPEG before sending (enough to read a bill)
+function resizePhoto(file, max = 1600) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? ok(b) : ko(new Error("resize failed")), "image/jpeg", 0.85);
+    };
+    img.onerror = ko;
+    img.src = URL.createObjectURL(file);
+  });
+}
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  const caption = input.value.trim(); input.value = ""; updateButton();
+  $("file").value = "";
+  let extra = {};
+  try {
+    extra = { image: await toBase64(await resizePhoto(f)), mime: "image/jpeg" };
+  } catch (e) {
+    chip("Photo illisible par le navigateur : seule la légende est envoyée.");
+  }
+  send("image", caption, `<img src="${URL.createObjectURL(f)}" alt="">` + esc(caption), extra);
+};
+document.querySelectorAll("select[data-key]").forEach(s => s.onchange = reset);
+$("reset").onclick = reset;
+$("openPanel").onclick = () => $("panel").classList.add("open");
+$("closePanel").onclick = () => $("panel").classList.remove("open");
+
+(async () => {
+  updateButton();
+  const c = await api("/api/config");
+  installer = c.installer_name;
+  if (c.remaining != null) $("cap").textContent = `Messages restants aujourd'hui : ${c.remaining}`;
+  if (c.sheet_url) { $("sheetLink").href = c.sheet_url; $("sheet").hidden = false; }
+  $("name").textContent = installer;
+  $("avatar").textContent = installer.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  if (c.settings) document.querySelectorAll("select[data-key]").forEach(s => s.value = String(c.settings[s.dataset.key]));
+  await reset();
+  input.focus();
+})();
+</script>
+</body>
+</html>

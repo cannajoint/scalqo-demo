@@ -1,0 +1,21 @@
+[
+ "tools/assistant_web.py",
+ "tools/assistant_web/index.html",
+ "tools/assistant_web/wav.js",
+ "tools/assistant_engine.py",
+ "tools/check_darija.py",
+ "tools/sheets_client.py",
+ "tools/solar_estimator.py",
+ "tools/log_assistant_lead.py",
+ ".claude/skills/tunisian-darija/glossary.md",
+ "business\\systems\\assistant/system_prompt.md",
+ "business\\systems\\assistant/templates.json",
+ "business\\systems\\assistant/transcribe_prompt.md",
+ "business\\systems\\assistant/bill_read_prompt.md",
+ "business\\systems\\assistant/examples_small_models.md",
+ "business\\systems\\assistant/installers/volt_solar.json",
+ "requirements.txt",
+ "render.yaml",
+ ".gitignore",
+ "README.md"
+]

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: scalqo-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python tools/assistant_web.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DEMO_INSTALLER
+        value: volt_solar
+      - key: DEMO_DAILY_CAP
+        value: "30"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DEMO_USERS
+        sync: false   # user:password:role,user2:pass2:role  (role admin or client)
+      # Sheet logging (optional): set all three, the chat works without them.
+      # - key: DEMO_SHEET
+      #   value: "1"
+      # - key: ASSISTANT_LEADS_SHEET_ID
+      #   sync: false
+      # - key: GOOGLE_SERVICE_ACCOUNT_FILE
+      #   value: /etc/secrets/service_account.json   # Render secret file with this name

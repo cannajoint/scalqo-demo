@@ -1,0 +1,101 @@
+{
+  "_note": "Personal demo settings for Volt & Solar Energy, from the call on 2026-11-30 (tools/installer_setup.py). Real answers, demo use only until a signed agreement.",
+  "installer_id": "volt_solar",
+  "installer_name": "Volt & Solar Energy",
+  "regions_served": [
+    "Ariana",
+    "Beja",
+    "Ben Arous",
+    "Bizerte",
+    "Gabes",
+    "Gafsa",
+    "Jendouba",
+    "Kairouan",
+    "Kasserine",
+    "Kebili",
+    "Kef",
+    "Mahdia",
+    "Manouba",
+    "Medenine",
+    "Monastir",
+    "Nabeul",
+    "Sfax",
+    "Sidi Bouzid",
+    "Siliana",
+    "Sousse",
+    "Tataouine",
+    "Tozeur",
+    "Tunis",
+    "Zaghouan"
+  ],
+  "owner_required": true,
+  "_onboarding": "The installer answers these at onboarding (whatsapp_assistant.md §9). Demo values promise nothing new. tenant_with_owner_agreement: true lets a tenant who says the owner agrees book a visit. visit_free: true / false / null (null and false: the visit's price is never mentioned). steg_bill_months: null = two months, the STEG cycle for homes (1 / 2 force the period; no longer asked at onboarding). after_handoff: silent / robot_and_greetings. booking_status: booked / slot_requested (the installer confirms the slot).",
+  "tenant_with_owner_agreement": true,
+  "visit_free": true,
+  "steg_bill_months": null,
+  "after_handoff": "silent",
+  "booking_status": "slot_requested",
+  "qualification": {
+    "required": [
+      "steg_bill",
+      "region",
+      "owner",
+      "housing_roof"
+    ],
+    "optional": [
+      "timeline"
+    ]
+  },
+  "availability": {
+    "timezone": "Africa/Tunis",
+    "days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+    ],
+    "times": [
+      "10:00",
+      "15:00"
+    ],
+    "min_notice_hours": 18,
+    "visit_duration_min": 60
+  },
+  "handoff": {
+    "contact_name": "Asma ou l'ingénieur d'étude",
+    "hours": "à confirmer"
+  },
+  "price_ranges": {
+    "enabled": true,
+    "label": {
+      "french": "à confirmer lors de la visite",
+      "arabizi": "nzidou net2akdou menha fl visite"
+    },
+    "_label_note": "One label per script; a missing script (here arabic) uses the french one.",
+    "_source": "Given by Volt & Solar Energy on the call (2026-11-30).",
+    "items": [
+      {
+        "kwc": 1.2,
+        "from_dt": 4000
+      }
+    ]
+  },
+  "tone": {
+    "emoji_max": 1
+  },
+  "shared_roof_needs_agreement": true,
+  "prosol_collect": true,
+  "_pending_settings": {
+    "_why": "Answered on the call but not enforced by the engine yet (whatsapp_assistant.md §9 Q6/Q7, queued until after the QA run). Not sent to the model.",
+    "min_kwc": 1.2,
+    "prosol_notes": "lieu, tel, facture, type d'installation"
+  },
+  "_call": {
+    "date": "2026-11-30",
+    "contact_person": "Asma",
+    "notes": "their FAQ: price of solar,  equipment brand"
+  }
+}
