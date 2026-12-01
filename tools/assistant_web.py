@@ -98,6 +98,12 @@ def check_auth(header, users):
     return role
 
 
+def avatar_path():
+    """The installer's chat profile picture (installers/<id>.jpg), None when there is none."""
+    path = eng.ASSISTANT / "installers" / f"{App.installer}.jpg"
+    return path if path.is_file() else None
+
+
 def tunis_day():
     return (datetime.now(timezone.utc) + timedelta(hours=1)).date().isoformat()
 
@@ -243,11 +249,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, page, "text/html; charset=utf-8")
         if self.path == "/wav.js":
             return self.send(200, WAV_JS.read_bytes(), "application/javascript; charset=utf-8")
+        if self.path == "/avatar.jpg":  # installer logo, optional: installers/<id>.jpg
+            path = avatar_path()
+            if path:
+                return self.send(200, path.read_bytes(), "image/jpeg")
         if self.path == "/api/config":
             cfg = eng.load_installer(App.installer)
+            avatar = bool(avatar_path())
             if role == "client":
-                return self.send(200, {"installer_name": cfg["installer_name"], "role": role})
+                return self.send(200, {"installer_name": cfg["installer_name"], "role": role, "avatar": avatar})
             return self.send(200, {"role": role, "remaining": remaining(), "installer_name": cfg["installer_name"],
+                                   "avatar": avatar,
                                    "settings": {k: eng.setting(cfg, k) for k in SETTINGS},
                                    "sheet_url": App.leads.url if App.leads else None})
         self.send(404, {"error": "not found"})

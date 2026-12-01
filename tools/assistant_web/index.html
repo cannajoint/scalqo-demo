@@ -433,9 +433,14 @@ $("closePanel").onclick = () => $("panel").classList.remove("open");
   const c = await api("/api/config");
   installer = c.installer_name;
   if (c.remaining != null) $("cap").textContent = `Messages restants aujourd'hui : ${c.remaining}`;
-  if (c.sheet_url) { $("sheetLink").href = c.sheet_url; $("sheet").hidden = false; }
+  if (c.sheet_url && c.sheet_url.startsWith("http")) { $("sheetLink").href = c.sheet_url; $("sheet").hidden = false; }
   $("name").textContent = installer;
-  $("avatar").textContent = installer.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  if (c.avatar) {
+    $("avatar").textContent = "";
+    $("avatar").style.background = "#fff url(/avatar.jpg) center / cover no-repeat";
+  } else {
+    $("avatar").textContent = installer.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  }
   if (c.settings) document.querySelectorAll("select[data-key]").forEach(s => s.value = String(c.settings[s.dataset.key]));
   await reset();
   input.focus();
