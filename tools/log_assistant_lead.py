@@ -11,6 +11,7 @@ Spreadsheet ID in .env as ASSISTANT_LEADS_SHEET_ID (created on first run).
 Auth: credentials.json + token.json, see workflows/google_sheets_export.md.
 """
 import argparse
+import os
 import sys
 import threading
 from datetime import datetime
@@ -187,6 +188,53 @@ class LeadLog:
                     self.ws.add_rows(100)
             self.ws.update(values=[row], range_name=f"A{n}:{col_letter(len(BOT_COLS))}{n}",
                            value_input_option="RAW")
+
+
+class WebhookLeadLog:
+    """Same interface as LeadLog, but writes through a Google Apps Script Web App bound to the
+    spreadsheet (tools/assistant_web/leads_webhook.gs). Needs only `requests` and two env vars:
+    LEADS_WEBHOOK_URL and LEADS_WEBHOOK_SECRET. No Google credentials on the host."""
+
+    TIMEOUT = 20
+
+    def __init__(self, url=None, secret=None):
+        self.lock = threading.Lock()
+        self._url = url or os.environ.get("LEADS_WEBHOOK_URL", "")
+        self._secret = secret if secret is not None else os.environ.get("LEADS_WEBHOOK_SECRET", "")
+        if not self._url:
+            raise RuntimeError("LEADS_WEBHOOK_URL is not set")
+
+    @property
+    def url(self):
+        return "Apps Script webhook"  # the real URL is a secret-grade capability, never shown
+
+    def upsert(self, state):
+        if not state["messages"]:
+            return
+        import requests
+        payload = {"secret": self._secret, "row": lead_row(state), "ncols": len(BOT_COLS)}
+        with self.lock:
+            # Apps Script answers the POST with a 302 to script.googleusercontent.com; requests
+            # re-issues it as a GET there, which is what Apps Script expects (response is JSON).
+            try:
+                r = requests.post(self._url, json=payload, timeout=self.TIMEOUT, allow_redirects=True)
+                r.raise_for_status()
+            except requests.RequestException as e:
+                # requests puts the full URL in its messages; keep it out of the logs
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                raise RuntimeError(f"leads webhook request failed ({type(e).__name__}"
+                                   + (f", HTTP {code}" if code else "") + ")") from None
+            try:
+                data = r.json()
+            except ValueError:
+                raise RuntimeError("leads webhook returned a non-JSON answer (is the deployment set to 'Anyone'?)")
+            if not data.get("ok"):
+                raise RuntimeError(f"leads webhook refused: {data.get('error', 'unknown error')}")
+
+
+def make_lead_log():
+    """Webhook when LEADS_WEBHOOK_URL is set (hosted), else the gspread LeadLog (PC)."""
+    return WebhookLeadLog() if os.environ.get("LEADS_WEBHOOK_URL") else LeadLog()
 
 
 def main():

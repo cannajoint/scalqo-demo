@@ -21,7 +21,8 @@ Hosting (Render etc., see tools/build_demo_bundle.py), all optional, all from th
                                                     Required when --host is not local.
   DEMO_DAILY_CAP=30   customer messages per Tunis day, whole server (default 30 with DEMO_USERS)
   PORT, DEMO_INSTALLER, DEMO_SHEET=1  override --port, --installer, --sheet (host 0.0.0.0 if PORT set)
-  ASSISTANT_LEADS_SHEET_ID + GOOGLE_SERVICE_ACCOUNT_FILE  sheet logging when hosted
+  LEADS_WEBHOOK_URL + LEADS_WEBHOOK_SECRET  sheet logging when hosted (Apps Script web app)
+  (or ASSISTANT_LEADS_SHEET_ID + GOOGLE_SERVICE_ACCOUNT_FILE, gspread path)
   GET /healthz        no auth, answers "ok" (keep-awake ping)
 """
 import argparse
@@ -322,11 +323,17 @@ def main():
     eng.load_installer(a.installer)  # fail fast on a wrong id
     if a.sheet:
         try:
-            from log_assistant_lead import LeadLog
-            if App.users and not os.environ.get("ASSISTANT_LEADS_SHEET_ID"):
-                # hosted: never let the tool create a new spreadsheet on its own
-                raise RuntimeError("ASSISTANT_LEADS_SHEET_ID is not set")
-            App.leads = LeadLog()
+            from log_assistant_lead import make_lead_log
+            if App.users:
+                # hosted: webhook (URL + secret) or an existing sheet id; never let the tool
+                # create a new spreadsheet on its own
+                hook = os.environ.get("LEADS_WEBHOOK_URL") and os.environ.get("LEADS_WEBHOOK_SECRET")
+                if not hook and not os.environ.get("ASSISTANT_LEADS_SHEET_ID"):
+                    raise RuntimeError("hosted sheet logging needs LEADS_WEBHOOK_URL + LEADS_WEBHOOK_SECRET "
+                                       "(or ASSISTANT_LEADS_SHEET_ID)")
+                if os.environ.get("LEADS_WEBHOOK_URL") and not hook:
+                    raise RuntimeError("LEADS_WEBHOOK_SECRET is not set")
+            App.leads = make_lead_log()
             print(f"Leads go to {App.leads.url}")
         except BaseException as e:  # the chat keeps working without the sheet
             App.leads = None

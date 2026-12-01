@@ -9,9 +9,9 @@ hand, rebuild and push again to update. No secrets live in this folder.
 - `DEMO_USERS` `user:password:role,user2:pass2:role`, role `admin` (full page) or `client`
   (chat + read-only lead card). Required: the server refuses to start without it.
 - `DEMO_INSTALLER` (volt_solar), `DEMO_DAILY_CAP` (messages per Tunis day, default 30)
-- Sheet logging, optional: `DEMO_SHEET=1`, `ASSISTANT_LEADS_SHEET_ID`, and
-  `GOOGLE_SERVICE_ACCOUNT_FILE=/etc/secrets/<file>.json` (Render secret file; share the sheet
-  with the service account's e-mail). If missing, the chat still works.
+- Sheet logging, optional: `DEMO_SHEET=1`, `LEADS_WEBHOOK_URL` (Apps Script Web app URL, ends in
+  `/exec`) and `LEADS_WEBHOOK_SECRET` (the script property `SECRET`). No Google credentials are
+  needed on Render. If missing or wrong, the chat still works and a warning is logged.
 - `GET /healthz` needs no login: point a keep-awake ping at it.
 
 ## Update

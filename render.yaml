@@ -19,10 +19,11 @@ services:
         sync: false
       - key: DEMO_USERS
         sync: false   # user:password:role,user2:pass2:role  (role admin or client)
-      # Sheet logging (optional): set all three, the chat works without them.
+      # Sheet logging (optional): Google Apps Script web app bound to the Leads sheet, no Google
+      # credentials on Render. Uncomment all three; the chat works without them.
       # - key: DEMO_SHEET
       #   value: "1"
-      # - key: ASSISTANT_LEADS_SHEET_ID
-      #   sync: false
-      # - key: GOOGLE_SERVICE_ACCOUNT_FILE
-      #   value: /etc/secrets/service_account.json   # Render secret file with this name
+      # - key: LEADS_WEBHOOK_URL
+      #   sync: false   # the Apps Script Web app URL ending in /exec
+      # - key: LEADS_WEBHOOK_SECRET
+      #   sync: false   # same value as the script property SECRET
