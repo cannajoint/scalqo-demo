@@ -221,6 +221,11 @@
     "arabic": "سامحني، ما نجمش نسمع الفوكال هوني. تنجم تكتب الميساج بربي؟ 🙏",
     "french": "Désolé, je ne peux pas écouter les messages vocaux ici. Pouvez-vous écrire votre message s'il vous plaît ? 🙏"
   },
+  "voice_unavailable": {
+    "arabizi": "Sama7ni, ma najemtch nesma3 el vocal tawa. Tnajem tekteb el message brabi? 🙏",
+    "arabic": "سامحني، ما نجمتش نسمع الفوكال توا. تنجم تكتب الميساج بربي؟ 🙏",
+    "french": "Désolé, je n'arrive pas à écouter le message vocal pour le moment. Pouvez-vous l'écrire s'il vous plaît ? 🙏"
+  },
   "bill_photo_unclear": {
     "_note": "Fixed text, sent once when a STEG bill photo can't be read (blurry, cropped, dark). A second unreadable photo is accepted as 'photo' and the conversation goes on.",
     "arabizi": "Sama7ni, el taswira mouch wadh7a w ma najemtch na9ra el facture. Tnajem tab3athli taswira o5ra lel facture kemla, 7otha 3la tawla fi blasa fiha dhaw, wala ab3athli el référence STEG? 🙏",

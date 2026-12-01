@@ -1330,7 +1330,12 @@ def handle_message(state, text, config, templates, now=None, kind="text", model=
         try:
             heard = transcribe_audio(audio[0], audio[1], script=state["script"], model=model)
         except RuntimeError as e:
-            return fail(e)
+            # Founder demo 2026-12-01: the free Gemini quota ran out and no fallback model takes
+            # audio, so the voice note got fallback_error ("the team will answer"), read as a
+            # handover. Ask the customer to type instead: the next text message still works.
+            result["error"] = str(e)
+            state["errors"] = state.get("errors", 0) + 1
+            return finish(template(templates, "voice_unavailable", script))
         if not heard["clear"]:
             state["messages"][-1]["text"] = "[Message vocal] (inaudible)"
             return clarify()  # asking again beats a confident reply to a wrong guess
